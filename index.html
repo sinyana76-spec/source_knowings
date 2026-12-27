@@ -70,6 +70,8 @@ nav button.on{background:#0f453618}
 .bd i{position:absolute;top:22px;left:-51px;width:170px;height:24px;transform:rotate(-45deg);text-align:center;font:800 11px/21px Manrope,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:#fff;border-top:1.5px dashed #fff;border-bottom:1.5px dashed #fff;box-shadow:0 3px 10px #0006}
 .bd i+i{top:42px;left:-46px;width:200px}.bd .nw{background:linear-gradient(90deg,#ff4d4d,#d81b60)}.bd .rr{background:linear-gradient(90deg,#f2b41e,#c77700)}
 #al{background:#fff1d6;color:#5a3c00;border:1px solid #d9b45b;border-radius:16px;padding:4px 14px;margin-bottom:10px}#al p{margin:8px 0}
+#hot h2{font-size:17px;margin:14px 0 6px}#act{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 8px;scrollbar-width:none}#act::-webkit-scrollbar{display:none}#act article{flex:0 0 140px;scroll-snap-align:start}
+nav,.mq{-webkit-backdrop-filter:none;backdrop-filter:none}nav{background:#fffdf7f2}.dark nav{background:#15281ff2}.tr{will-change:transform;backface-visibility:hidden}
 </style></head><body>
 <main id="home">
 <div class="hero glass"><b>مصدر العلم</b><span>source knowings</span><small>2026 • 1448</small></div>
@@ -87,7 +89,8 @@ nav button.on{background:#0f453618}
 <input id="q" type="search" placeholder="Название или автор"><div id="c"></div>
 <details id="fl"><summary id="fs"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg> Фильтры</summary><div class="two"><input id="mn" type="number" inputmode="numeric" placeholder="Цена от"><input id="mx" type="number" inputmode="numeric" placeholder="Цена до"></div>
 <details id="pb"><summary></summary><div></div></details><select id="so"><option value="">Без сортировки</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option></select>
-<label><input id="av" type="checkbox"> Только в наличии</label><button id="rs">Сбросить фильтры</button></details><small id="note"></small><div id="g"></div>
+<label><input id="av" type="checkbox"> Только в наличии</label><button id="rs">Сбросить фильтры</button></details><small id="note"></small><section id="hot" hidden><h2>Актуальное</h2><div id="act"></div></section>
+<div id="g"></div>
 <footer><a href="https://t.me/source_knowings?direct">Написать нам в Telegram</a></footer>
 </div>
 <div id="hint" hidden>Здесь можно сменить тему: светлую или тёмную</div>
@@ -117,7 +120,10 @@ function fade(){const l=$("g").classList;if(!l)return;l.remove("anim");void $("g
 const flag=v=>!!v&&!["0","нет"].includes(String(v).trim().toLowerCase());
 const rank=r=>flag(r[11])?0:flag(r[12])?1:2;
 const badge=r=>(flag(r[11])||flag(r[12]))?`<em class="bd">${flag(r[11])?`<i class="nw">Новинка</i>`:""}${flag(r[12])?`<i class="rr">Редкое</i>`:""}</em>`:"";
-function cats(){pubs();const c=$("c"),all=["Все разделы",...[...new Set(D.map(d=>d[6]).filter(Boolean))].sort((x,y)=>(x=="Разное")-(y=="Разное"))];if(!all.includes(c.value))c.value=all[0];c.innerHTML=all.map(x=>`<button data-c="${esc(x)}" class="${x==c.value?"on":""}">${esc(x)}</button>`).join("")}
+function hot(){const l=D.map((r,i)=>[r,i]).filter(([r])=>flag(r[13])&&left(r)>0);$("hot").hidden=!l.length;$("act").innerHTML=l.map(([r,i])=>`<article data-k="${i}"><div class="cov">${badge(r)}<span dir="rtl">${esc(r[2]||r[0])}</span>${photo(r[10])}</div><h3>${esc(r[0])}</h3><div class="pr">${f(r[5])}</div></article>`).join("")}
+let touched=0;
+setInterval(()=>{const a=$("act");if(!a.scrollTo||!a.children.length||$("cat").hidden||Date.now()-touched<6000)return;const step=a.children[0].offsetWidth+10,end=a.scrollLeft+a.clientWidth>=a.scrollWidth-5;a.scrollTo({left:end?0:a.scrollLeft+step,behavior:"smooth"})},3500);
+function cats(){hot();pubs();const c=$("c"),all=["Все разделы",...[...new Set(D.map(d=>d[6]).filter(Boolean))].sort((x,y)=>(x=="Разное")-(y=="Разное"))];if(!all.includes(c.value))c.value=all[0];c.innerHTML=all.map(x=>`<button data-c="${esc(x)}" class="${x==c.value?"on":""}">${esc(x)}</button>`).join("")}
 const left=d=>d[7]===undefined||d[7]===""?99:Math.max(0,parseInt(d[7])||0);
 function draw(){const v=$("q").value.toLowerCase(),c=$("c").value;const o=+$("so").value;$("g").innerHTML=D.map((r,i)=>[r,i]).sort((a,b)=>!left(a[0])-!left(b[0])||(o?o*(a[0][5]-b[0][5]):rank(a[0])-rank(b[0]))).map(([r,i])=>{if(!((c=="Все разделы"||c==r[6])&&r.slice(0,5).join(" ").toLowerCase().includes(v))||!pass(r))return"";const d=r.map(x=>esc(x)),n=left(r);return`<article data-k="${i}"><div class="cov">${badge(r)}<span dir="rtl">${d[2]||d[0]}</span>${photo(r[10])}</div><h3>${d[0]}</h3><small>${d[3]}</small><div class="pr">${f(r[5])}</div>${String(r[7]??"")!==""&&n?`<small>Осталось: ${n} шт.</small>`:""}<button data-i="${i}" class="${cart.has(i)?"in":""}" ${n?"":"disabled"}>${!n?"Нет в наличии":cart.has(i)?'<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500 10 17l9-10"/></svg> В корзине':"В корзину"}</button></article>`}).join("")||"Ничего не найдено. Измените фильтры."}
 function bar(){if(cur!==null&&$("pd").open)det(cur);const a=[...cart],t=a.reduce((s,[i,q])=>s+D[i][5]*q,0),k=a.reduce((s,x)=>s+x[1],0);$("n").hidden=!k&&!notes.length;$("n").textContent=notes.length?"!":k;$("al").hidden=!notes.length;$("al").innerHTML=notes.map(x=>`<p><b>${esc(x[0])}</b>: ${esc(x[1])}.</p>`).join("");$("list").innerHTML=a.map(([i,q])=>{const d=D[i];return`<div class="r"><div class="th"><span dir="rtl">${esc(d[2]||d[0])}</span>${photo(d[10])}</div><div class="in2"><b>${esc(d[0])}</b><small>${esc(d[3])}${d[9]?" · "+esc(d[9]):""}</small><div class="st"><button data-x="${i}" data-s="-1">−</button><b>${q}</b><button data-x="${i}" data-s="1">+</button><strong>${f(d[5]*q)}</strong></div></div><button class="del" data-x="${i}" data-s="-999" aria-label="Убрать"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}).join("")||"Корзина пока пуста.";$("go").disabled=!a.length;$("sum").textContent="Итого: "+f(t);$("send").disabled=!a.length;$("tx").value="Ассаляму ‘алейкум! Хочу заказать:\n"+a.map(([i,q],n)=>`${n+1}. ${D[i][0]} (${String(D[i][3]).split("\n")[0]})${D[i][9]?`, изд. ${D[i][9]}`:""} — ${q} шт. × ${f(D[i][5])}`).join("\n")+"\n\nИтого: "+f(t)}
@@ -144,6 +150,8 @@ function shared(){const m=(window.location&&location.hash||"").match(/^#b=([^&]+
 function toggle(i){if(cart.has(i))return ask(i);cart.set(i,1);save();draw();bar()}
 $("pd").onclick=e=>{if(e.target===$("pd")||e.target.closest("#pc"))return $("pd").close();if(e.target.closest("#pa"))toggle(cur);if(e.target.closest("#sh"))share()};
 $("ba").onclick=()=>$("dl").close();
+$("act").onclick=e=>{const c=e.target.closest("[data-k]");if(c){det(+c.dataset.k);show("pd")}};
+$("act").ontouchstart=$("act").ontouchmove=()=>{touched=Date.now()};
 $("dl").onclose=()=>{if(!notes.length)return;notes=[];try{localStorage.removeItem("notes")}catch(e){}bar()};
 ["fl","pb"].forEach(k=>$(k).ontoggle=()=>{if($(k).open)[...$(k).children].slice(1).forEach(c=>move(c,-14))});
 function ask(i){drop=i;$("cn").textContent=D[i][0];show("cf")}
@@ -168,7 +176,7 @@ $("bk").onclick=()=>{$("od").close();show("dl")};
 $("send").onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText($("tx").value);ok=true}catch(e){$("tx").select();ok=document.execCommand("copy")}
 if(!ok){$("msg").textContent="Не удалось скопировать. Выделите текст выше и скопируйте вручную, затем откройте чат: "+CHAT;return}
 const w=window.Telegram&&Telegram.WebApp;w&&w.initData?w.openTelegramLink(CHAT):location.href=CHAT};
-const NAMES=["Название","Транскрипция","Арабское название","Автор","Автор по-арабски","Цена","Раздел","Остаток","Скрыть","Издательство","Фото","Новинка","Редкое"];
+const NAMES=["Название","Транскрипция","Арабское название","Автор","Автор по-арабски","Цена","Раздел","Остаток","Скрыть","Издательство","Фото","Новинка","Редкое","Актуальное"];
 function sheet(){return new Promise((ok,no)=>{const id=SHEET.split("/d/")[1].split("/")[0],s=document.createElement("script"),t=setTimeout(no,10000);
 window.onSheet=r=>{clearTimeout(t);try{let head=r.table.cols.map(c=>String(c.label||"").trim()),rows=r.table.rows.map(x=>x.c.map(c=>c&&c.v!=null?String(c.v).trim():""));
 if(!head.includes(NAMES[0]))head=rows.shift();const k=NAMES.map(n=>head.indexOf(n));if(k[0]<0||k[5]<0)return no();
